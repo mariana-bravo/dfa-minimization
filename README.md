@@ -1,8 +1,8 @@
 # DFA Minimization
 
 Command-line tool to minimize Deterministic Finite Automata (DFA) using the table-filling algorithm, built in pure Python with zero external dependencies. It parses a DFA from a `.txt` file, runs the full minimization pipeline, displays both the original and minimized automata, and allows interactive string testing to verify language equivalence.
-
-> **Academic Context:** Originally developed as a group assignment for the **Formal Languages and Theory of Computation** (*Linguagens Formais e Teoria da Computação*) class, part of the **B.Sc. in Computer Science** degree at **Universidade Federal Fluminense (UFF)**. This fork maintains an English-documented version for portfolio purposes, focusing on a clean, dependency-free implementation of the formal state-equivalence algorithm.
+> [!NOTE]
+> **Academic Context:** Originally developed as a group assignment for the **Formal Languages and Theory of Computation** (*Linguagens Formais e Teoria da Computação*) class, part of the **B.Sc. in Computer Science** degree at **Universidade Federal Fluminense (UFF)**.
 
 ## How to Run
 
