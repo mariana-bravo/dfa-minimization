@@ -1,22 +1,24 @@
-# Minimização de AFD
+# DFA Minimization
 
-Trabalho de Linguagens Formais e Teoria da Computação. O programa lê um AFD de um arquivo `.txt`, executa o algoritmo de minimização, exibe o autômato original e o autômato mínimo e permite testar cadeias para verificar a equivalência entre eles.
+Command-line tool to minimize Deterministic Finite Automata (DFA) using the table-filling algorithm, built in pure Python with zero external dependencies. It parses a DFA from a `.txt` file, runs the full minimization pipeline, displays both the original and minimized automata, and allows interactive string testing to verify language equivalence.
 
-## Como rodar
+> **Academic Context:** Originally developed as a group assignment for the **Formal Languages and Theory of Computation** (*Linguagens Formais e Teoria da Computação*) class, part of the **B.Sc. in Computer Science** degree at **Universidade Federal Fluminense (UFF)**. This fork maintains an English-documented version for portfolio purposes, focusing on a clean, dependency-free implementation of the formal state-equivalence algorithm.
 
-Precisa apenas do Python 3 (sem bibliotecas externas). Na raiz do projeto, execute:
+## How to Run
+
+Requires **Python 3** (no third-party libraries needed). From the repository root, run:
 
 ```bash
 python src/main.py
 ```
 
-O menu lista os arquivos `.txt` da pasta `exemplos/`. É possível escolher pelo número ou digitando o nome do arquivo (com ou sem `.txt`). Ao final da minimização, o programa também pergunta se você deseja testar palavras nos dois autômatos.
+The interactive menu lists all `.txt` files inside the `exemplos/` directory. You can select a test file by its list number or by typing its filename (with or without the `.txt` extension). After generating the minimized DFA, the program also prompts you to test input strings against both machines.
 
-## Formato do arquivo
+## Input File Format
 
-Um cabeçalho com 4 linhas e, em seguida, uma transição por linha no formato `origem simbolo destino`(linhas em branco e comentários iniciados com # são ignorados):
+Automata are defined in plain `.txt` files with a 4-line header followed by one transition per line in the format `origin symbol destination` (blank lines and `#` comments are ignored):
 
-```
+```text
 estados: q0 q1 q2 q3 q4 q5
 alfabeto: a b
 inicial: q0
@@ -26,26 +28,30 @@ q0 b q2
 ...
 ```
 
-Não é obrigatório que o AFD de entrada já esteja completo: caso algum estado não possua transição para algum símbolo do alfabeto, o algoritmo completa o autômato automaticamente no primeiro passo.
+The input DFA does not need to be complete: if any state lacks a transition for a symbol in the alphabet, the algorithm automatically completes the automaton in Step 0.
 
-## Estrutura
+## Project Structure
 
-- `src/automato.py`: lê o arquivo, valida a estrutura determinística do AFD, imprime o autômato e simula o reconhecimento de cadeias.
-- `src/minimizador.py`: implementa o algoritmo completo de minimização (completa o AFD, aplica o preenchimento da tabela de equivalência e remove estados inválidos).
-- `src/main.py`: menu interativo no terminal para selecionar os arquivos de teste e comparar o AFD original com o mínimo.
-- `exemplos/`: arquivos de teste com diferentes casos.
+- `src/automato.py`: Reads and validates the deterministic 5-tuple structure from `.txt` files, formats console output, and simulates string recognition.
+- `src/minimizador.py`: Implements the complete minimization algorithm (completing partial DFAs, running the table-filling equivalence partition, merging equivalent states, and pruning invalid states).
+- `src/main.py`: Interactive terminal menu to pick test files, inspect step-by-step minimization logs, and compare string acceptance between the original and minimized DFAs.
+- `exemplos/`: Sample `.txt` test cases covering complete DFAs, incomplete DFAs, unreachable/dead states, and already-minimal automata.
 
-## Como minimiza
+## How the Minimization Works
 
-1. Completar o AFD (Passo 0): se faltarem transições para algum símbolo do alfabeto, cria um estado não final (`P`) e direciona as transições faltantes para ele.
-2. Preenchimento da tabela (Passos 1 a 3):
-    - Marca inicialmente não equivalentes todos os pares compostos por um estado final e um estado não final.
-    - Repete em rodadas: se um par $(p, q)$, ao ler algum símbolo, vai para um par de destinos já marcado, então $(p, q)$ também é marcado. O processo para quando uma rodada inteira termina sem marcar nenhum par novo.
-3. Agrupamento de estados equivalentes (Passo 4): os pares que permaneceram sem marca são equivalentes e são fundidos em um único estado no novo autômato $M'$, concatenando seus nomes (ex.: 2,3 ou 1,3,5).
-4. Remoção de estados inválidos (Passos 5 e 6): remove de $M'$ os estados inalcançáveis a partir do estado inicial e os estados mortos/poço (como o P) a partir dos quais não é possível alcançar nenhum estado final, retornando o AFD mínimo.
+1. **Complete the DFA (Step 0):** If any state is missing a transition for an alphabet symbol, creates a non-final sink state (`P`) and redirects all missing transitions (plus self-loops on `P`) to it.
+2. **Table-Filling Equivalence Partition (Steps 1–3):**
+   - Initially marks every pair consisting of one accepting (final) state and one non-accepting state as distinguishable (not equivalent).
+   - Iterates in rounds: if a pair $(p, q)$ transitions on any symbol into a pair of destination states that is already marked, $(p, q)$ is also marked. Repeats until a full pass marks no new pairs.
+3. **Merge Equivalence Classes (Step 4):** Unmarked pairs are equivalent and are merged into a single state in the new automaton $M'$, concatenating their labels (e.g., `2,3` or `1,3,5`).
+4. **Prune Invalid States (Steps 5–6):** Removes from $M'$ any state unreachable from the initial state as well as dead/sink states (such as `P`) from which no accepting state can be reached, returning the final minimal DFA.
 
-## Limitações
+## Scope & Limitations
 
-- Aceita apenas Autômatos Finitos Determinísticos (AFD); não converte nem minimiza AFND.
-- Estados e símbolos são separados por espaço no arquivo .txt, portanto seus nomes não podem conter espaços.
-- Caso a linguagem reconhecida pelo autômato seja vazia (nenhum estado final alcançável), o algoritmo mantém apenas o estado inicial sem transições para que o conjunto de estados não fique vazio.
+- Accepts **Deterministic Finite Automata (DFA)** only; NFA-to-DFA conversion is out of scope.
+- State names and alphabet symbols are parsed by whitespace in `.txt` files, so individual labels cannot contain spaces.
+- **Empty-language edge case:** If no accepting state is reachable from the initial state ($L(M) = \emptyset$), the algorithm preserves only the initial state with no transitions so the state set $K'$ remains non-empty as required by formal definition.redits
+
+## Credits
+
+Built in collaboration with [@mariaffp](https://github.com/mariaffp).
